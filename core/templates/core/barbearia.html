@@ -1,0 +1,176 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Painel da Barbearia | Navalha de Ouro{% endblock %}
+
+{% block content %}
+<!-- Banner de Boas-vindas -->
+<div class="p-4 mb-4 rounded-3 card-dark border-start border-4 border-warning shadow-sm">
+    <div class="container-fluid py-2">
+        <h2 class="fw-bold text-gold"><i class="bi bi-stars me-2"></i>Bem-vindo à Barbearia Navalha de Ouro!</h2>
+        <p class="col-md-9 fs-6 text-secondary mb-0">
+            Escolha seu serviço, selecione seu barbeiro de preferência e agende seu horário online sem filas.
+        </p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Coluna da Esquerda: Novo Agendamento + Tabela de Preços -->
+    <div class="col-lg-5">
+        <div class="card card-dark shadow mb-4">
+            <div class="card-header card-header-gold py-3">
+                <i class="bi bi-calendar-plus me-2"></i>Novo Agendamento
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{% url 'home_barbearia' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="servico" class="form-label">Serviço Desejado</label>
+                        <select class="form-select" id="servico" name="servico" required>
+                            <option value="" selected disabled>Selecione um serviço...</option>
+                            {% for servico in servicos %}
+                                <option value="{{ servico.id }}">{{ servico.nome }} — R$ {{ servico.preco }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="barbeiro" class="form-label">Profissional / Barbeiro</label>
+                        <select class="form-select" id="barbeiro" name="barbeiro" required>
+                            <option value="" selected disabled>Escolha o barbeiro...</option>
+                            {% for barbeiro in barbeiros %}
+                                <option value="{{ barbeiro.id }}">{{ barbeiro.nome }} ({{ barbeiro.especialidade }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="data" class="form-label">Data</label>
+                            <input type="date" class="form-control" id="data" name="data" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="horario" class="form-label">Horário</label>
+                            <select class="form-select" id="horario" name="horario" required>
+                                <option value="09:00">09:00</option>
+                                <option value="10:00">10:00</option>
+                                <option value="11:00">11:00</option>
+                                <option value="14:00">14:00</option>
+                                <option value="15:00">15:00</option>
+                                <option value="16:00">16:00</option>
+                                <option value="17:00">17:00</option>
+                                <option value="18:00">18:00</option>
+                                <option value="19:00">19:00</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="observacao" class="form-label">Observações (Opcional)</label>
+                        <textarea class="form-control" id="observacao" name="observacao" rows="2" placeholder="Ex: Degradê navalhado baixo, máquina 1 na lateral..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-gold w-100 py-2">
+                        <i class="bi bi-check-lg me-1"></i> Confirmar Agendamento
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Card de Catálogo de Serviços -->
+        <div class="card card-dark shadow">
+            <div class="card-header card-header-gold py-3">
+                <i class="bi bi-list-ul me-2"></i>Tabela de Serviços e Preços
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for servico in servicos %}
+                <li class="list-group-item bg-transparent text-light border-secondary d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>{{ servico.nome }}</strong>
+                        <br>
+                        <small class="text-secondary"><i class="bi bi-clock me-1"></i>{{ servico.duracao_minutos }} min</small>
+                    </div>
+                    <span class="badge bg-warning text-dark fs-6">R$ {{ servico.preco }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Coluna da Direita: Meus Agendamentos + Equipe de Barbeiros -->
+    <div class="col-lg-7">
+        <div class="card card-dark shadow mb-4">
+            <div class="card-header card-header-gold py-3 d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-calendar-check me-2"></i>Meus Horários Agendados</span>
+                <span class="badge bg-secondary">{{ agendamentos|length }} agendamento(s)</span>
+            </div>
+            <div class="card-body">
+                {% if agendamentos %}
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle mb-0">
+                            <thead>
+                                <tr class="text-gold">
+                                    <th>Serviço</th>
+                                    <th>Barbeiro</th>
+                                    <th>Data / Hora</th>
+                                    <th>Valor</th>
+                                    <th>Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for ag in agendamentos %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ ag.servico.nome }}</strong>
+                                        {% if ag.observacao %}
+                                            <br><small class="text-secondary">"{{ ag.observacao }}"</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ ag.barbeiro.nome }}</td>
+                                    <td>
+                                        <span class="badge bg-dark border border-warning text-warning">
+                                            {{ ag.data|date:"d/m/Y" }} às {{ ag.horario|time:"H:i" }}
+                                        </span>
+                                    </td>
+                                    <td>R$ {{ ag.servico.preco }}</td>
+                                    <td>
+                                        <a href="{% url 'cancelar_agendamento' ag.id %}" class="btn btn-outline-danger btn-sm" onclick="return confirm('Deseja realmente cancelar este agendamento?')">
+                                            <i class="bi bi-x-circle"></i> Cancelar
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4 text-secondary">
+                        <i class="bi bi-calendar-x fs-1 d-block mb-2 text-gold"></i>
+                        <p class="mb-0">Você ainda não possui nenhum horário agendado.</p>
+                        <small>Utilize o formulário ao lado para marcar seu primeiro corte!</small>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Equipe de Barbeiros -->
+        <div class="card card-dark shadow">
+            <div class="card-header card-header-gold py-3">
+                <i class="bi bi-people me-2"></i>Nossos Profissionais
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    {% for barbeiro in barbeiros %}
+                    <div class="col-md-4">
+                        <div class="p-3 border border-secondary rounded text-center h-100 bg-dark">
+                            <i class="bi bi-person-badge fs-2 text-gold"></i>
+                            <h6 class="mt-2 mb-1 fw-bold">{{ barbeiro.nome }}</h6>
+                            <small class="text-secondary d-block">{{ barbeiro.especialidade }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

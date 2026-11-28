@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Ambientes virtuais
+venv/
+env/
+.venv/
+
+# Banco de dados local (opcional manter ignorado em produção)
+db.sqlite3
+db.sqlite3-journal
+
+# IDEs
+.vscode/
+.idea/
